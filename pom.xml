@@ -1,6 +1,6 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://apache.org"
+         xmlns:xsi="http://w3.org"
+         xsi:schemaLocation="http://apache.org https://apache.org">
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.calculator</groupId>
@@ -44,9 +44,6 @@
                 <artifactId>sonar-maven-plugin</artifactId>
                 <version>5.8.0.7211</version>
             </plugin>
-        </plugins>
-    </build>
-</project>
         </plugins>
     </build>
 </project>
