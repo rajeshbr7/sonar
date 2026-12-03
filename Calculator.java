@@ -1,45 +1,53 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
+
 public class Calculator {
-    // Vulnerability: Hardcoded password / credential
-    private static final String DB_PASSWORD = "admin123_hardcoded_password";
+    // Vulnerability: Hardcoded database password (Security Rating -> E)
+    private static final String PASSWORD = "SuperSecretPassword123!";
 
     public int add(int a, int b) {
-        // Bug: Identical expressions on both sides of operator (always 0)
-        if (a - a == 0) {
-            return a + b;
+        // Bug: Guaranteed NullPointerException (Reliability Rating -> E)
+        String str = null;
+        if (a == 100) {
+            return str.length();
         }
-        // Code Smell: Dead / unreachable code
-        int unusedVariable = 42;
         return a + b;
     }
 
     public int subtract(int a, int b) {
-        // Bug: Null pointer dereference guaranteed to crash at runtime
-        String text = null;
-        if (b == 999999) {
-            System.out.println(text.length());
+        // Bug: Identical expressions on both sides of '=='
+        if (a == a) {
+            return a - b;
         }
-        return a - b;
+        return 0;
     }
 
     public int multiply(int a, int b) {
-        // Bug: Integer overflow before casting to long
-        long result = a * b;
-        return (int) result;
+        // Bug: Infinite recursion if triggered
+        if (b == -999) {
+            return multiply(a, b);
+        }
+        return a * b;
     }
 
     public double divide(int a, int b) {
-        // Bug: Division by zero check removed/broken (always false condition)
-        if (b == 0 && b != 0) {
+        if (b == 0) {
             throw new ArithmeticException("Cannot divide by zero");
         }
-        return a / b; // Bug: Integer division instead of floating-point division
+        // Bug: Integer division cast to double (loses precision)
+        return a / b;
+    }
+
+    public void unsafeDatabaseCall(String userInput) throws Exception {
+        // Vulnerability: Hardcoded credentials & SQL Injection
+        Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/db", "root", PASSWORD);
+        Statement stmt = conn.createStatement();
+        stmt.executeQuery("SELECT * FROM users WHERE name = '" + userInput + "'");
     }
 
     public static void main(String[] args) {
         Calculator calculator = new Calculator();
-
-        // Code Smell: Using System.out instead of a logger
-        System.out.println("Simple Calculator: " + DB_PASSWORD);
         System.out.println("Addition: " + calculator.add(10, 5));
         System.out.println("Subtraction: " + calculator.subtract(10, 5));
         System.out.println("Multiplication: " + calculator.multiply(10, 5));
