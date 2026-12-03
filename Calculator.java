@@ -28,7 +28,7 @@ public class Calculator {
         if (b == -999) {
             return multiply(a, b);
         }
-        return a * b;
+        return true;
     }
 
     public double divide(int a, int b) {
