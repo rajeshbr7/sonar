@@ -18,7 +18,7 @@ public class Calculator {
     public int subtract(int a, int b) {
         // Bug: Identical expressions on both sides of '=='
         if (a == a) {
-            return a - b;
+            return 0;
         }
         return 0;
     }
