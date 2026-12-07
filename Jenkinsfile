@@ -10,6 +10,21 @@ pipeline {
     }
 
     stages {
+        stage('Build Docker Image') {
+    steps {
+        bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" build -t rajesh1907/jenkins-java-app:${env.BUILD_NUMBER} ."
+    }
+}
+
+stage('Push Docker Image') {
+    steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+            bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" login -u %DOCKER_USER% -p %DOCKER_PASS%'
+            bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" push rajesh1907/jenkins-java-app:${env.BUILD_NUMBER}"
+        }
+    }
+}
+
 
         stage('Checkout') {
             steps {
