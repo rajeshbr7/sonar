@@ -1,5 +1,8 @@
 pipeline {
     agent any
+    tools {
+        maven 'Maven3' // Must match the name you configured in Manage Jenkins > Tools
+    }
 
     environment {
         DOCKER_IMAGE = 'rajesh1907/jenkins-java-app'
