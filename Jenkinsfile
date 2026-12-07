@@ -1,7 +1,7 @@
 pipeline {
     agent any
     tools {
-        maven 'Maven3' // Must match the name you configured in Manage Jenkins > Tools
+        maven 'Maven3' // Must match the name configured in Manage Jenkins > Tools
     }
 
     environment {
@@ -10,26 +10,10 @@ pipeline {
     }
 
     stages {
-        stage('Build Docker Image') {
-    steps {
-        bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" build -t rajesh1907/jenkins-java-app:${env.BUILD_NUMBER} ."
-    }
-}
-
-stage('Push Docker Image') {
-    steps {
-        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-            bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" login -u %DOCKER_USER% -p %DOCKER_PASS%'
-            bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" push rajesh1907/jenkins-java-app:${env.BUILD_NUMBER}"
-        }
-    }
-}
-
-
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/rajeshbr7/sonar.git'
+                    url: 'https://github.com'
             }
         }
 
@@ -41,27 +25,16 @@ stage('Push Docker Image') {
 
         stage('Build Docker Image') {
             steps {
-                script {
-                    docker.build("${DOCKER_IMAGE}:${BUILD_NUMBER}")
-                }
+                bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" build -t ${DOCKER_IMAGE}:${BUILD_NUMBER} -t ${DOCKER_IMAGE}:latest ."
             }
         }
 
         stage('Push Docker Image') {
             steps {
-                script {
-                    docker.withRegistry(
-                        'https://index.docker.io/v1/',
-                        DOCKER_CREDENTIALS
-                    ) {
-                        docker.image(
-                            "${DOCKER_IMAGE}:${BUILD_NUMBER}"
-                        ).push()
-
-                        docker.image(
-                            "${DOCKER_IMAGE}:${BUILD_NUMBER}"
-                        ).push('latest')
-                    }
+                withCredentials([usernamePassword(credentialsId: "${DOCKER_CREDENTIALS}", usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" login -u %DOCKER_USER% -p %DOCKER_PASS%'
+                    bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" push ${DOCKER_IMAGE}:${BUILD_NUMBER}"
+                    bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" push ${DOCKER_IMAGE}:latest"
                 }
             }
         }
