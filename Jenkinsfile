@@ -9,13 +9,13 @@ pipeline {
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
     }
 
-            stage('Checkout') {
+    stages {
+        stage('Checkout') {
             steps {
                 git branch: 'main',
                     url: 'https://github.com/rajeshbr7/sonar.git'
             }
         }
-
 
         stage('Build Application') {
             steps {
@@ -50,3 +50,4 @@ pipeline {
         }
     }
 }
+
