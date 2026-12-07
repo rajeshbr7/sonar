@@ -7,13 +7,14 @@ pipeline {
     environment {
         DOCKER_IMAGE = 'rajesh1907/jenkins-java-app'
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
+        DOCKER_EXE = '"C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"'
     }
 
     stages {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/rajeshbr7/sonar.git'
+                    url: 'https://github.com'
             }
         }
 
@@ -25,16 +26,16 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" build -t ${DOCKER_IMAGE}:${BUILD_NUMBER} -t ${DOCKER_IMAGE}:latest ."
+                bat "${DOCKER_EXE} build -t ${DOCKER_IMAGE}:${BUILD_NUMBER} -t ${DOCKER_IMAGE}:latest ."
             }
         }
 
         stage('Push Docker Image') {
             steps {
                 withCredentials([usernamePassword(credentialsId: "${DOCKER_CREDENTIALS}", usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                    bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" login -u %DOCKER_USER% -p %DOCKER_PASS%'
-                    bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" push ${DOCKER_IMAGE}:${BUILD_NUMBER}"
-                    bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" push ${DOCKER_IMAGE}:latest"
+                    bat "${DOCKER_EXE} login -u %DOCKER_USER% -p %DOCKER_PASS%"
+                    bat "${DOCKER_EXE} push ${DOCKER_IMAGE}:${BUILD_NUMBER}"
+                    bat "${DOCKER_EXE} push ${DOCKER_IMAGE}:latest"
                 }
             }
         }
@@ -50,4 +51,3 @@ pipeline {
         }
     }
 }
-
